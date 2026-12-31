@@ -1,1 +1,0 @@
-# thepawtales.studio
