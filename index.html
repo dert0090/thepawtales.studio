@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Paw Tales Studio | Kartını Çıkar</title>
+<style>
+  :root {
+    --bg: #121215;
+    --card: #1b1b20;
+    --border: #2c2c35;
+    --text: #ececf1;
+    --muted: #9898a6;
+    --accent: #3b82f6;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0; padding: 20px; background: var(--bg); color: var(--text);
+    display: flex; justify-content: center; align-items: center; min-height: 100vh;
+  }
+  .box {
+    width: 100%; max-width: 440px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 14px; padding: 26px;
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p.sub { font-size: 13px; color: var(--muted); margin: 0 0 20px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  input, select {
+    width: 100%; padding: 11px 12px; background: #121215;
+    border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; margin-bottom: 14px; font-size: 14px;
+  }
+  button {
+    width: 100%; padding: 12px; border: none; border-radius: 8px;
+    font-weight: 600; font-size: 14px; cursor: pointer; margin-top: 6px;
+  }
+  .btn-main { background: var(--accent); color: #fff; }
+  .btn-copy { background: #2c2c35; color: var(--text); }
+  .btn-ig {
+    display: block; text-align: center; text-decoration: none;
+    background: #23232b; border: 1px solid var(--border);
+    color: #f0abfc; padding: 12px; border-radius: 8px;
+    font-weight: 600; font-size: 14px; margin-top: 14px;
+  }
+  .btn-ig:hover { background: #2a2a35; }
+  .result {
+    display: none; margin-top: 18px; padding: 16px;
+    background: #121215; border: 1px solid var(--border); border-radius: 10px;
+  }
+  .badge {
+    display: inline-block; padding: 4px 10px; background: #262630;
+    border-radius: 6px; font-size: 12px; color: #facc15; margin-bottom: 8px;
+  }
+  .title { font-size: 18px; font-weight: 700; margin: 4px 0 8px; }
+  .desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0; }
+  .stats {
+    display: flex; justify-content: space-between; margin-top: 14px;
+    padding-top: 12px; border-top: 1px solid var(--border); font-size: 13px;
+  }
+  .msg { font-size: 12px; color: #4ade80; text-align: center; margin-top: 8px; min-height: 16px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>3 Saniyede Tarz & Ruh Hali Kartı</h1>
+  <p class="sub">Adını yaz, bugünkü kartını çıkar ve hikayede paylaş.</p>
+
+  <label>Adın veya Lakabın</label>
+  <input id="username" placeholder="Örn: Eren" maxlength="24" />
+
+  <label>Şu anki modun</label>
+  <select id="mood">
+    <option value="sakin">Sakin ama tetikte</option>
+    <option value="hizli">Hızlı ve gergin</option>
+    <option value="keyifli">Kafa rahat, makarada</option>
+    <option value="hedef">Sessizce iş peşinde</option>
+  </select>
+
+  <button class="btn-main" onclick="generateCard()">Kartımı Çıkar</button>
+
+  <div id="resultBox" class="result">
+    <div id="resBadge" class="badge"></div>
+    <div id="resTitle" class="title"></div>
+    <p id="resDesc" class="desc"></p>
+    <div class="stats">
+      <span>Sabır: <strong id="stSabir"></strong></span>
+      <span>Şans: <strong id="stSans"></strong></span>
+      <span>Aura: <strong id="stAura"></strong></span>
+    </div>
+    <button class="btn-copy" onclick="copyShare()">Hikaye Metnini Kopyala</button>
+    <div id="copyMsg" class="msg"></div>
+  </div>
+
+  <a class="btn-ig" href="https://instagram.com/thepawtales.studio" target="_blank" rel="noopener noreferrer">
+    Instagram'da takip et (@thepawtales.studio)
+  </a>
+</div>
+
+<script>
+  const cards = [
+    { badge: 'SESSİZ GÜÇ', title: 'Gölge Taktisyen', desc: 'Çok konuşmaz, hamlesini son ana saklar. Gereksiz kalabalıktan uzak durur.' },
+    { badge: 'KRİTİK HAMLE', title: 'Kaos Yönetmeni', desc: 'Herkes paniklerken o sadece ekrana bakıp gülümser. Çözümü kendi yolundan bulur.' },
+    { badge: 'GECE VARDİYASI', title: 'Uykusuz Kurucu', desc: 'En iyi fikirleri gece 02:00\'den sonra gelir. Sıfırdan bir şeyler üretmeden duramaz.' },
+    { badge: 'NET DURUŞ', title: 'Filtresiz Gerçekçi', desc: 'Boş lafa tahammülü sıfır. Ne düşünüyorsa direkt yüzüne söyler.' },
+    { badge: 'YÜKSEK RİSK', title: 'Şans Avcısı', desc: 'Hesap yapar ama sonunda yine kendi bildiğini okur. Kaybetse de tecrübe yazar.' }
+  ];
+
+  let lastText = '';
+
+  function hashStr(s) {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  function generateCard() {
+    const name = document.getElementById('username').value.trim() || 'Misafir';
+    const mood = document.getElementById('mood').value;
+    const h = hashStr(name.toLowerCase() + mood + new Date().toDateString());
+    const card = cards[h % cards.length];
+
+    const sabir = 40 + (h % 60);
+    const sans = 35 + ((h >> 3) % 65);
+    const aura = 50 + ((h >> 5) % 50);
+
+    document.getElementById('resBadge').textContent = card.badge;
+    document.getElementById('resTitle').textContent = `${name} — ${card.title}`;
+    document.getElementById('resDesc').textContent = card.desc;
+    document.getElementById('stSabir').textContent = `%${sabir}`;
+    document.getElementById('stSans').textContent = `%${sans}`;
+    document.getElementById('stAura').textContent = `%${aura}`;
+    document.getElementById('resultBox').style.display = 'block';
+    document.getElementById('copyMsg').textContent = '';
+
+    lastText = `${name} | ${card.title} (${card.badge})\nSabır: %${sabir} | Şans: %${sans} | Aura: %${aura}\nSeninki ne çıktı? -> @thepawtales.studio`;
+  }
+
+  function copyShare() {
+    navigator.clipboard.writeText(lastText);
+    document.getElementById('copyMsg').textContent = 'Kopyalandı! @thepawtales.studio etiketiyle hikayene yapıştırabilirsin.';
+  }
+</script>
+</body>
+</html>
